@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Run!Duck">
+<meta name="application-name" content="Run!Duck">
+<meta name="theme-color" content="#F6F0E4">
+<title>Run!Duck</title>
+<!-- Telefonda "Ana Ekrana Ekle" ikonu ve sekme ikonu (tools/branding/make_logo.py üretir) -->
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #F6F0E4;
+    touch-action: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #1D1B19; }
+  #wrap { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: #F6F0E4; }
+  /* telefonda tam ekran; bilgisayarda ortada telefon oranında */
+  #unity-canvas { display: block; width: 100%; height: 100%; background: #F6F0E4; outline: none; }
+  @media (min-aspect-ratio: 3/4) {
+    #unity-canvas { height: 96%; width: auto; aspect-ratio: 9 / 19.5; border-radius: 22px;
+      border: 4px solid #1D1B19; box-shadow: 8px 8px 0 #1D1B19; }
+  }
+  #loading { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    background: #F6F0E4; z-index: 2; }
+  #loading img { width: min(80vw, 360px); }
+  #bar { width: min(62vw, 260px); height: 16px; margin-top: 22px; border: 3px solid #1D1B19; border-radius: 12px;
+    background: #FFFAF0; overflow: hidden; box-shadow: 3px 3px 0 #1D1B19; }
+  #fill { height: 100%; width: 0; background: #1F9D5A; transition: width .2s; }
+  #msg { margin-top: 14px; font-weight: 800; font-size: 15px; }
+</style>
+</head>
+<body>
+<div id="wrap"><canvas id="unity-canvas" tabindex="-1"></canvas></div>
+<div id="loading">
+  <img src="logo.png" alt="Run!Duck">
+  <div id="bar"><div id="fill"></div></div>
+  <div id="msg">Yükleniyor…</div>
+</div>
+<script src="Build/WebGL.loader.js"></script>
+<script>
+  var canvas = document.getElementById("unity-canvas");
+  var config = {
+    dataUrl: "Build/WebGL.data.unityweb",
+    frameworkUrl: "Build/WebGL.framework.js.unityweb",
+    codeUrl: "Build/WebGL.wasm.unityweb",
+    streamingAssetsUrl: "StreamingAssets",
+    companyName: "DefaultCompany",
+    productName: "Run!Duck",
+    productVersion: "1.0",
+    // keskin görüntü ama telefonu yormasın
+    devicePixelRatio: Math.min(window.devicePixelRatio || 1, 2),
+  };
+  createUnityInstance(canvas, config, function (progress) {
+    document.getElementById("fill").style.width = Math.round(progress * 100) + "%";
+  }).then(function () {
+    document.getElementById("loading").style.display = "none";
+    canvas.focus();
+  }).catch(function (message) {
+    document.getElementById("msg").textContent = "Oyun açılamadı: " + message;
+  });
+</script>
+</body>
+</html>
